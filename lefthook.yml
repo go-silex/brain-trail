@@ -20,6 +20,9 @@ pre-commit:
 
 pre-push:
   parallel: false
-  commands:
-    verify:
-      run: bun run verify
+  # Lefthook skips pre-push commands when HEAD has no diff against origin/main.
+  scripts:
+    "verify.sh":
+      runner: bash
+      args: "--"
+      priority: 1

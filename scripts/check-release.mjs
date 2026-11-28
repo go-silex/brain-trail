@@ -108,6 +108,7 @@ function nonRuntime(path) {
   if (
     path.startsWith('tests/') ||
     path.startsWith('scripts/') ||
+    path.startsWith('.lefthook/pre-push/') ||
     path.startsWith('.github/') ||
     path.startsWith('.artifacts/')
   )
@@ -158,8 +159,16 @@ const basePackage = git([
 const packageRuntimeChanged = RUNTIME_PACKAGE_FIELDS.some(
   (field) => !isDeepStrictEqual(currentPackage[field], basePackage[field]),
 )
+// Classify both paths of a rename so moving runtime into tooling still counts.
 const tracked = lines(
-  git(['diff', '-z', '--name-only', '--diff-filter=ACDMRTUXB', baseCommit]),
+  git([
+    'diff',
+    '-z',
+    '--name-only',
+    '--no-renames',
+    '--diff-filter=ACDMRTUXB',
+    baseCommit,
+  ]),
 )
 const untracked = lines(
   git(['ls-files', '-z', '--others', '--exclude-standard']),

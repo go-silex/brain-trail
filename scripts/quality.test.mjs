@@ -250,6 +250,9 @@ test('release CLI decides the shipped source against an explicit baseline', () =
 
     writeFileSync(map, mapV1)
     writeFileSync(hookConfig, edited)
+    const hookDir = join(dir, '.lefthook', 'pre-push')
+    mkdirSync(hookDir, { recursive: true })
+    writeFileSync(join(hookDir, 'verify.sh'), '#!/bin/bash\nbun run verify\n')
     const tooling = run([published])
     assertOk(
       tooling,
@@ -325,6 +328,16 @@ test('release CLI decides the shipped source against an explicit baseline', () =
     const shipped = run([lower])
     assertOk(shipped, `Source distribution 2.1.1-rc.10 > 2.1.1-rc.2 (`)
     assert.match(shipped.stdout, new RegExp(`runtime paths vs ${lower}`))
+
+    writeFileSync(map, mapV1)
+    writeManifests(dir, '2.1.1-rc.2')
+    git(dir, ['config', 'diff.renames', 'true'], env)
+    git(dir, ['mv', 'hooks/map.ts', '.lefthook/pre-push/map.ts'], env)
+    git(dir, ['commit', '-q', '-m', 'move runtime file to tooling'], env)
+    assertFailed(
+      run([lower]),
+      `Runtime changed vs ${lower} but plugin version 2.1.1-rc.2 did not increase from 2.1.1-rc.2:\nhooks/map.ts`,
+    )
   } finally {
     rmSync(sandbox, { recursive: true, force: true })
   }
