@@ -250,6 +250,9 @@ test('release CLI decides the shipped source against an explicit baseline', () =
 
     writeFileSync(map, mapV1)
     writeFileSync(hookConfig, edited)
+    const hookDir = join(dir, '.lefthook', 'pre-push')
+    mkdirSync(hookDir, { recursive: true })
+    writeFileSync(join(hookDir, 'verify.sh'), '#!/bin/bash\nbun run verify\n')
     const tooling = run([published])
     assertOk(
       tooling,

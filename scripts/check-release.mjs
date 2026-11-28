@@ -108,6 +108,7 @@ function nonRuntime(path) {
   if (
     path.startsWith('tests/') ||
     path.startsWith('scripts/') ||
+    path.startsWith('.lefthook/pre-push/') ||
     path.startsWith('.github/') ||
     path.startsWith('.artifacts/')
   )
