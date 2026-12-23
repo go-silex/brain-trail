@@ -26,6 +26,8 @@ async function rendererFailureProof(browser, root) {
         'build',
         path.join(root, 'scripts/fixtures/renderer-failure.ts'),
         '--target=browser',
+        // Injected as a classic script: bundled top-level names must not replace window.Node.
+        '--format=iife',
         `--outfile=${output}`,
       ],
       { cwd: root },
